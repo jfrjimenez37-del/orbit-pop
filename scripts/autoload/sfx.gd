@@ -86,11 +86,37 @@ func set_group(group: String) -> void:
 	if group == _group:
 		return
 	_group = group
-	var stream: AudioStream = _default
+	if Web.on() and group != "" and track_path(group) == "":
+		_fetch(group)   # browser version: the songs are not in the download, they come when needed
+		return
+	_swap(group)
+
+
+var _web_tracks := {}
+
+
+func _fetch(group: String) -> void:
+	if _web_tracks.has(group):
+		_swap(group)
+		return
+	var req := HTTPRequest.new()
+	add_child(req)
+	req.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, body: PackedByteArray):
+		req.queue_free()
+		if res != HTTPRequest.RESULT_SUCCESS or code != 200:
+			return   # the song that is playing goes on
+		_web_tracks[group] = AudioStreamOggVorbis.load_from_buffer(body)
+		if _group == group:
+			_swap(group))
+	req.request(str(Web.page().musica(group)))
+
+
+func _swap(group: String) -> void:
+	var stream: AudioStream = _web_tracks.get(group, _default)
 	var path := track_path(group) if group != "" else ""
 	if path != "":
 		stream = load(path)
-		if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+		if stream and "loop" in stream:   # ogg or mp3 (the web engine has no mp3 class)
 			stream.loop = true
 	if stream == null or stream == _music.stream:
 		return

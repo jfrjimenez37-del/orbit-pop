@@ -10,6 +10,7 @@ signal store_changed
 
 const AdsMock := preload("res://scripts/monetization/ads_mock.gd")
 const AdsAdmob := preload("res://scripts/monetization/ads_admob.gd")
+const AdsWeb := preload("res://scripts/monetization/ads_web.gd")
 const StoreMock := preload("res://scripts/monetization/store_mock.gd")
 const StorePlay := preload("res://scripts/monetization/store_play.gd")
 
@@ -17,7 +18,7 @@ var ads: Node        # null = ads disabled
 var store: Node      # null = store unavailable
 var run_active := false
 var ads_mode := "none"
-var store_mode := "none"
+var store_mode := "none"   # "play" | "test" | "app" (browser version: the shop is shown, buying opens Google Play)
 var clock := func() -> float: return Time.get_ticks_msec() / 1000.0
 var unix := func() -> float: return Time.get_unix_time_from_system()   # offer countdowns (saved)
 var last_bonus := 0              # bonus coins of the purchase just completed (for the toast)
@@ -32,6 +33,13 @@ var _after_interstitial: Callable
 func _ready() -> void:
 	var android := OS.has_feature("android")
 	var force_mock := OS.get_cmdline_user_args().has("--mock-monetization")
+	if Web.on() and not force_mock:
+		_set_ads(AdsWeb.new(), "web")
+		if str(Web.page().tienda()) == "prueba":
+			_set_store(StoreMock.new(), "test")
+		else:
+			store_mode = "app"
+		return
 	if android and AdsAdmob.plugin_script() != null and not force_mock:
 		_set_ads(AdsAdmob.new(), "admob")
 	elif OS.is_debug_build() or force_mock:
@@ -212,6 +220,9 @@ func price(id: String) -> String:
 
 
 func buy(id: String) -> void:
+	if store_mode == "app":
+		Web.page().abre("play")
+		return
 	if Save.owns(id) and not MonetizationConfig.CONSUMABLES.has(id):
 		purchase_result.emit(id, true, "OWNED")
 		return

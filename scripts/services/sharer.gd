@@ -19,6 +19,9 @@ func available() -> bool:
 
 
 func share_score(text: String, img: Image) -> bool:
+	if Web.on():
+		Web.page().comparte(text, Marshalls.raw_to_base64(img.save_png_to_buffer()) if img else "")
+		return true
 	var path := "user://orbitpop_score.png"
 	if img:
 		img.save_png(path)

@@ -188,6 +188,7 @@ func _ready() -> void:
 	Monetization.rewarded_finished.connect(_on_rewarded)
 	Monetization.purchase_result.connect(_on_purchase_result)
 	Monetization.store_changed.connect(func(): if state == S.SHOP: ui.refresh_shop())
+	Web.fit(get_window())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_world_y = _world_y_target

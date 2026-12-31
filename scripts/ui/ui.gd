@@ -1600,7 +1600,7 @@ func refresh_shop() -> void:
 	_clear(_shop_list)
 	for id in _shop_tabs:
 		_style_button(_shop_tabs[id], "yellow" if id == _shop_tab else "white")
-	var online := Monetization.store_available()
+	var online := Monetization.store_available() or Monetization.store_mode == "app"
 	var y := 6
 	if _shop_tab == "packs":
 		var ids: Array = MonetizationConfig.PRODUCTS.filter(func(p): return not MonetizationConfig.CONSUMABLES.has(p))
@@ -1627,6 +1627,7 @@ func refresh_shop() -> void:
 				y += 8   # room for the tag, so it reads as this row's
 			y += 30
 		var rs := _button(_shop_list, "white", L.t("RESTORE"), "", Vector2(80, 18))
+		rs.visible = Monetization.store_mode != "app"
 		rs.position = Vector2(42, 208)
 		rs.pressed.connect(func(): restore_pressed.emit())
 	else:
@@ -1652,7 +1653,7 @@ func refresh_shop() -> void:
 		var tip := _label(_shop_list, L.t("COINS_TIP"), 1, MUTED)
 		_center_label(tip, 164, y + 4)
 	var mode := Monetization.store_mode
-	var st := _label(_shop_list, L.t("STORE_OFFLINE") if not online else (L.t("STORE_TEST") if mode == "test" else L.t("STORE_PLAY")), 1, MUTED)
+	var st := _label(_shop_list, L.t("STORE_OFFLINE") if not online else L.t({"test": "STORE_TEST", "app": "STORE_APP"}.get(mode, "STORE_PLAY")), 1, MUTED)
 	_center_label(st, 164, 194)
 
 
@@ -2418,6 +2419,9 @@ func show_event() -> void:
 
 
 func _paste_duel() -> void:
+	if Web.on():   # browsers only give the clipboard later (or ask the player to paste)
+		Web.page().pega(Web.once(func(t): if t != null: offer_duel_text(str(t))))
+		return
 	offer_duel_text(DisplayServer.clipboard_get())
 
 
@@ -2497,7 +2501,7 @@ const SHORT := Color8(220, 40, 60)   # a coin price the player cannot pay yet
 
 
 func show_settings() -> void:
-	var p := _open_popup(L.t("SETTINGS"), "settings", 268)
+	var p := _open_popup(L.t("SETTINGS"), "settings", 268 if not Web.on() else 268 - 4 * ROW)
 	var rows := [
 		["SOUND", L.t("ON") if Save.sound else L.t("OFF"), func():
 			Save.sound = not Save.sound
@@ -2544,6 +2548,8 @@ func show_settings() -> void:
 			if not Monetization.show_privacy_options():
 				toast(L.t("PRIVACY") + " (TEST)", Color8(255, 236, 140))],
 	]
+	if Web.on():   # these need the Android app
+		rows = rows.filter(func(r): return not r[0] in ["CLOUD", "REGION", "NOTIFY", "STATS"])
 	for i in rows.size():
 		var y := 8 + i * ROW
 		_left_label(p, L.t(rows[i][0]), Vector2(10, y + 5))

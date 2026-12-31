@@ -39,6 +39,11 @@ static func url_text(data: Dictionary) -> String:
 
 
 func start() -> void:
+	if Web.on():   # browser version: the duel comes in the address of the page (?c=ORBIT-...)
+		var code := str(Web.page().reto())
+		if code != "":
+			duel_link.emit.call_deferred(code)
+		return
 	var scr: Script = null
 	for c in ProjectSettings.get_global_class_list():
 		if c["class"] == "Deeplink":
