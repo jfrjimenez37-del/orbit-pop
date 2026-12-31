@@ -256,8 +256,8 @@ func _on_purchase_done(id: String, ok: bool, message: String) -> void:
 			Save.save_data()
 	elif message != "PENDING":
 		_bonus_for.erase(id)
-		if id == "no_ads" or id == "starter" or id == "supporter":
-			hide_banner()
+	if ok and ads_removed():   # the banner on screen goes away with the purchase
+		hide_banner()
 	purchase_result.emit(id, ok, message)
 	store_changed.emit()
 
