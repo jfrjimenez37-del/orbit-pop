@@ -5,6 +5,22 @@ Arcade de un solo toque para Android (Godot 4.7.2, GDScript). App para Android 7
 revienta burbujas y supera tu récord.
 
 
+## 1.0.28 (código 30)
+
+- **Tabla «APP + WEB»**: una sola tabla para la app y la versión web (https://tintaislena.pages.dev/orbit-pop), en servidor
+  propio. Las de Google Play siguen igual. Al abrir esta versión se manda el récord que ya tenía el teléfono.
+- **MI PARTIDA** (Ajustes): un código de un solo uso para seguir la misma partida en la web o en otro teléfono, y
+  BORRAR MIS DATOS. Las compras no pasan de un lado al otro. Detalles en `tools/web/LEEME.md` (`Shared`).
+- **Al reinstalar vuelven también las monedas, el regalo diario y el estilo** desde Google Play (la partida nueva
+  parecía más reciente que la copia y se quedaba con las suyas).
+- La letra del juego ya tiene el signo #. Un teléfono en «español (Latinoamérica)» ya no cae en la región África.
+- Antes de enviarla: páginas de `site/privacy` y `site/delete-data`, y la tabla nueva de «Seguridad de los datos»
+  (`store/analytics_setup.md`).
+
+Novedades para la ficha (es): Nueva tabla de récords APP + WEB y MI PARTIDA: sigue tu juego en la web con un código. Al reinstalar recuperas también tus monedas.
+(en): New APP + WEB leaderboard and MY GAME: keep playing on the web with a code. Your coins now come back after reinstalling.
+(pt): Nova tabela APP + WEB e MEU JOGO: continue na web com um código. Suas moedas agora voltam ao reinstalar.
+
 ## 1.0.27 (código 29)
 
 - **Los carteles ya no tapan el juego**: el de "MUNDO N" (con su nombre y la capa de altura) sale

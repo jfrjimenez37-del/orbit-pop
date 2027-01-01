@@ -2,7 +2,7 @@
 
 *English below · Español más abajo*
 
-Last updated / Última actualización: November 4, 2026 / 4 de noviembre de 2026
+Last updated / Última actualización: January 1, 2027 / 1 de enero de 2027
 
 ---
 
@@ -11,7 +11,7 @@ Last updated / Última actualización: November 4, 2026 / 4 de noviembre de 2026
 ORBIT POP ("the game") is developed by Barrio Games ("we", "us"). This policy explains what data is processed when you play.
 
 ### Data we keep
-The game stores your progress (high scores, level, coins, abilities, skins, trails, missions and settings) **on your device**. We do not run our own servers and we do not create user accounts. The only information that reaches us is the anonymous game statistics described below (GameAnalytics), which you can turn off.
+The game stores your progress (high scores, level, coins, abilities, skins, trails, missions and settings) **on your device**. We do not create user accounts and we never ask for your name or email. Since version 1.0.28 the game also uses **our own server** (hosted by Cloudflare) for the leaderboard shared by the app and the web version and for playing the same game on both. It keeps: a random player ID, the nickname you choose (a name like POPPY1234 until you choose one), your best scores, your region, whether you played in the app or on the web, and a copy of your progress. Nicknames, scores and regions are public in the leaderboard, so please do not use your full name. To stop cheating, we count for a few hours how many requests come from each connection, using a scrambled code that changes every day instead of your IP address. You can delete all of this at any time in **Settings › MY GAME › DELETE MY DATA**. We also receive the anonymous game statistics described below (GameAnalytics), which you can turn off.
 
 ### Third-party services
 The game uses Google services that may process data under their own policies:
@@ -27,7 +27,7 @@ How Google uses data from partner apps: https://policies.google.com/technologies
 If you live in a US state with a consumer privacy law (for example California – CCPA/CPRA, Virginia, Colorado, Connecticut, Utah, Texas and others):
 - We do not sell your personal information for money. Showing personalized ads through Google AdMob may count as "sharing" personal information or "targeted advertising" under those laws.
 - You can opt out of it with **Settings › Privacy** inside the game (where the law applies) and by deleting or resetting your advertising ID in your device settings (Settings › Google › Ads).
-- Because we keep no personal data on our own servers, there is nothing for us to access or delete; you may still contact us with any request.
+- You can delete what our server keeps about your game yourself in Settings › MY GAME; you may also contact us with any request.
 - We will not discriminate against you for exercising these rights.
 
 ### Children
@@ -36,7 +36,7 @@ The game is not directed to children under 13, and we do not knowingly collect p
 ### Your choices
 - Reset or delete your advertising ID in your device's Google settings.
 - Sign out of Google Play Games or delete your game data from the Play Games app.
-- Turn off the game statistics in Settings › STATS.
+- Turn off the game statistics in Settings › STATS, and delete your nickname, scores and saved copy from our server in Settings › MY GAME.
 - Delete all data stored on your device by uninstalling the game or clearing its data in Android settings.
 
 ### Changes
@@ -52,7 +52,7 @@ Questions about this policy: barriogames.studio@gmail.com
 ORBIT POP ("el juego") es desarrollado por Barrio Games ("nosotros"). Esta política explica qué datos se tratan cuando juegas.
 
 ### Datos que guardamos nosotros
-El juego guarda tu progreso (récords, nivel, monedas, habilidades, skins, estelas, misiones y ajustes) **en tu dispositivo**. No tenemos servidores propios y no creamos cuentas de usuario. Lo único que nos llega son las estadísticas anónimas del juego descritas más abajo (GameAnalytics), que puedes desactivar.
+El juego guarda tu progreso (récords, nivel, monedas, habilidades, skins, estelas, misiones y ajustes) **en tu dispositivo**. No creamos cuentas de usuario y nunca pedimos tu nombre ni tu correo. Desde la versión 1.0.28 el juego usa también **un servidor propio** (alojado en Cloudflare) para la tabla de récords que comparten la app y la versión web, y para seguir la misma partida en las dos. Guarda: un ID de jugador aleatorio, el apodo que elijas (un nombre como POPPY1234 hasta que elijas uno), tus mejores puntajes, tu región, si jugaste en la app o en la web y una copia de tu progreso. Los apodos, los puntajes y las regiones son públicos en la tabla, así que no uses tu nombre completo. Para frenar trampas contamos durante unas horas cuántas peticiones llegan de cada conexión, con un código cifrado que cambia cada día en lugar de tu dirección IP. Puedes borrar todo esto cuando quieras en **Ajustes › MI PARTIDA › BORRAR MIS DATOS**. También nos llegan las estadísticas anónimas del juego descritas más abajo (GameAnalytics), que puedes desactivar.
 
 ### Servicios de terceros
 El juego usa servicios de Google que pueden tratar datos según sus propias políticas:
@@ -68,7 +68,7 @@ Cómo usa Google los datos de las apps asociadas: https://policies.google.com/te
 Si vives en un estado de EE. UU. con ley de privacidad del consumidor (por ejemplo California – CCPA/CPRA, Virginia, Colorado, Connecticut, Utah, Texas y otros):
 - No vendemos tu información personal a cambio de dinero. Mostrar anuncios personalizados mediante Google AdMob puede considerarse "compartir" información personal o "publicidad dirigida" según esas leyes.
 - Puedes oponerte desde **Ajustes › Privacidad** dentro del juego (donde la ley lo exige) y eliminando o restableciendo tu ID de publicidad en los ajustes del dispositivo (Ajustes › Google › Anuncios).
-- Como no guardamos datos personales en servidores propios, no tenemos datos tuyos que consultar o borrar; aun así puedes escribirnos con cualquier solicitud.
+- Puedes borrar tú mismo lo que guarda nuestro servidor sobre tu partida en Ajustes › MI PARTIDA; también puedes escribirnos con cualquier solicitud.
 - No te discriminaremos por ejercer estos derechos.
 
 ### Menores
@@ -77,7 +77,7 @@ El juego no está dirigido a menores de 13 años y no recopilamos a sabiendas da
 ### Tus opciones
 - Restablece o elimina el ID de publicidad en los ajustes de Google de tu dispositivo.
 - Cierra sesión en Google Play Juegos o borra tus datos de juego desde la app de Play Juegos.
-- Desactiva las estadísticas del juego en Ajustes › DATOS.
+- Desactiva las estadísticas del juego en Ajustes › DATOS y borra tu apodo, tus puntajes y tu copia guardada de nuestro servidor en Ajustes › MI PARTIDA.
 - Borra todos los datos guardados en el dispositivo desinstalando el juego o borrando sus datos en los ajustes de Android.
 
 ### Cambios

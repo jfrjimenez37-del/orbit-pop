@@ -6,7 +6,7 @@
 
 ## English
 
-ORBIT POP is a game by **Barrio Games** (Google Play: "Orbit Pop: One-Tap Arcade"). The game has no user accounts and we do not run our own servers. This page explains how to delete the data linked to you.
+ORBIT POP is a game by **Barrio Games** (Google Play: "Orbit Pop: One-Tap Arcade"). The game has no user accounts. This page explains how to delete the data linked to you.
 
 ### Steps to request deletion
 1. Open the game ▸ **Settings** ▸ set **STATS** to **OFF** (no more game statistics are sent from that moment).
@@ -15,6 +15,7 @@ ORBIT POP is a game by **Barrio Games** (Google Play: "Orbit Pop: One-Tap Arcade
 4. We will ask GameAnalytics to delete every game statistic linked to that player ID and confirm by email within **30 days**.
 
 ### What is deleted and what is kept
+- **Nickname, scores and saved copy on our server** (version 1.0.28 and later, and the web version): delete them yourself, at once, in **Settings › MY GAME › DELETE MY DATA**. The progress on your device stays.
 - **Game statistics (GameAnalytics)** linked to your player ID: **deleted**. Totals that cannot identify anyone (for example "1,000 players reached world 5") may remain.
 - **Progress on your device** (scores, coins, skins, settings): deleted when you uninstall the game or clear its data in Android settings.
 - **Google Play Games** (player name, leaderboard scores, achievements, cloud save): managed by Google. Delete it from the Play Games app (Settings ▸ Delete Play Games account & data) or at https://myaccount.google.com.
@@ -27,7 +28,7 @@ Privacy policy: https://orbitpopgame.github.io/privacy/
 
 ## Español
 
-ORBIT POP es un juego de **Barrio Games** (Google Play: "Orbit Pop: Arcade de un toque"). El juego no tiene cuentas de usuario y no tenemos servidores propios. Aquí se explica cómo borrar los datos vinculados a ti.
+ORBIT POP es un juego de **Barrio Games** (Google Play: "Orbit Pop: Arcade de un toque"). El juego no tiene cuentas de usuario. Aquí se explica cómo borrar los datos vinculados a ti.
 
 ### Pasos para pedir el borrado
 1. Abre el juego ▸ **Ajustes** ▸ pon **DATOS** en **NO** (desde ese momento ya no se envían estadísticas).
@@ -36,6 +37,7 @@ ORBIT POP es un juego de **Barrio Games** (Google Play: "Orbit Pop: Arcade de un
 4. Pediremos a GameAnalytics que borre todas las estadísticas vinculadas a ese ID y te lo confirmaremos por correo en un plazo de **30 días**.
 
 ### Qué se borra y qué se conserva
+- **Apodo, puntajes y copia guardada en nuestro servidor** (versión 1.0.28 en adelante, y la versión web): los borras tú, al momento, en **Ajustes › MI PARTIDA › BORRAR MIS DATOS**. El progreso de tu dispositivo se conserva.
 - **Estadísticas del juego (GameAnalytics)** vinculadas a tu ID de jugador: **se borran**. Pueden quedar totales que no identifican a nadie (por ejemplo "1.000 jugadores llegaron al mundo 5").
 - **Progreso en tu dispositivo** (récords, monedas, skins, ajustes): se borra al desinstalar el juego o borrar sus datos en los ajustes de Android.
 - **Google Play Juegos** (nombre de jugador, puntuaciones, logros, guardado en la nube): lo gestiona Google. Bórralo desde la app de Play Juegos (Ajustes ▸ Eliminar cuenta y datos de Play Juegos) o en https://myaccount.google.com.

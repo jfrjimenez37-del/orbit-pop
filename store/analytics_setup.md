@@ -35,6 +35,15 @@ Añade a lo que ya declaraste (AdMob, compras):
 | **Actividad en la app ▸ Interacciones con la app** | Sí | No (GameAnalytics trata los datos por nosotros) | Estadísticas | Sí (Ajustes ▸ DATOS) |
 | **Identificadores del dispositivo u otros** (ID de jugador aleatorio) | Sí | No | Estadísticas | Sí |
 | **Información y rendimiento de la app ▸ Diagnóstico** | Sí | No | Estadísticas | Sí |
+**Desde la 1.0.28 (tabla y partida compartidas con la web, servidor propio):**
+| Tipo de dato | Recopilado | Compartido | Para qué | Opcional |
+|---|---|---|---|---|
+| **Información personal ▸ Nombre** (el apodo) | Sí | No | Funciones de la app | Sí (hasta elegirlo es un POPPY1234 inventado) |
+| **Información personal ▸ IDs de usuario** (ID de jugador aleatorio) | Sí | No | Funciones de la app | No |
+| **Actividad en la app ▸ Otras acciones** (puntajes y copia de la partida) | Sí | No | Funciones de la app; prevención de fraudes | No |
+"Compartido" es No porque Cloudflare solo aloja los datos por nosotros. ¿Se pueden eliminar? **Sí, dentro del juego**: Ajustes ▸ MI PARTIDA ▸ BORRAR MIS DATOS.
+Antes de enviar la versión, publicar en orbitpopgame.github.io las páginas nuevas de `site/privacy` y `site/delete-data`.
+
 Datos cifrados en tránsito: **Sí** (HTTPS). Los usuarios pueden pedir que se eliminen: escribiendo
 a `barriogames.studio@gmail.com` (y desactivando DATOS en Ajustes).
 
