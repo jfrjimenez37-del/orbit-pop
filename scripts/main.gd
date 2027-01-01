@@ -137,6 +137,12 @@ func _ready() -> void:
 			start_duel({}))
 	ui.duel_accept_pressed.connect(start_duel)
 	ui.duel_send_pressed.connect(_send_duel)
+	Progress.shared.merged.connect(func():
+		if state == S.MENU:
+			apply_style()
+			ui.refresh_menu()
+			if ui.popup.visible and ui.popup.get_meta("kind", "") == "daily" and not Save.daily_available():
+				ui.hide_popup())   # the gift was already taken on the other device
 	Progress.linker.duel_link.connect(func(code):
 		Progress.ga.design("Duel:LinkOpened")
 		_pending_link = code
@@ -194,6 +200,12 @@ func _ready() -> void:
 	_world_y = _world_y_target
 	go_menu()
 	Sfx.set_music(true)
+	if Web.on():   # opened with a code to go on with the game of another device (?t=)
+		var code := str(Web.page().pase())
+		if code != "" and Save.games == 0:
+			ui.use_pass(code)
+		elif code != "":
+			ui.ask_pass(code)
 
 
 func _layout() -> void:
@@ -348,7 +360,7 @@ func _finish_duel() -> Dictionary:
 	if duel.get("kind", "duel") == "event":
 		var er := Save.event_finished(score)
 		var wk := int(Save.event_state()["best"])
-		Progress.games.submit_score("EVENT", wk)
+		Progress.submit_board("EVENT", wk)
 		var eout := {"mode": "event", "best": er["best"], "pay": er["pay"], "week": wk, "mine": score,
 			"paid": int(Save.event_state()["paid"])}
 		duel["last"] = eout
@@ -360,13 +372,13 @@ func _finish_duel() -> Dictionary:
 	if duel.get("kind", "duel") == "daily":
 		var r := Save.daily_finished(score)
 		var today := int(Save.daily_state()["best"])
-		Progress.games.submit_score("DAILY", today)
+		Progress.submit_board("DAILY", today)
 		var dout := {"mode": "daily", "best": r["best"], "pay": r["pay"], "today": today, "mine": score,
 			"tries": Save.daily_tries_left(), "video": Save.daily_video_left() if Monetization.rewarded_ready() else 0}
 		duel["last"] = dout
 		Progress.ga.design("Daily:Finish", score)
 		return dout
-	var me := Duel.clean_name(Progress.games.player_name)
+	var me := Duel.clean_name(Progress.games.player_name if Progress.games.player_name != "" else Progress.shared.player_name)
 	var out := {"mine": score, "theirs": int(duel["target"]), "name": str(duel["name"]), "pay": 0, "result": "",
 		"code": Duel.encode(int(duel["seed"]), score, me)}
 	if int(duel["target"]) < 0:

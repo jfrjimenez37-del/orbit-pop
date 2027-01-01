@@ -4,6 +4,9 @@ class_name Web
 ##   tienda()               "prueba" (test purchases) | "app" (bought in the Android app)
 ##   anuncio(kind, cb)      full-screen ad, kind "recompensa" | "pausa"; cb(true) = watched to the end
 ##   banda(share)           small banner covering `share` (0..1) of the screen height, 0 = hidden
+##   origen() address of this site, escribe(title, text, max, cb) asks for a line of text,
+##   pase() code in the address (?t=) to go on with the game of another device
+##   cuenta(id, key) the Shared player, for the page's own use
 ##   comparte(text, png64, cb), pega(cb), abre(url), reto() (duel code in the address), musica(group)
 ## Off the web everything here answers "no".
 

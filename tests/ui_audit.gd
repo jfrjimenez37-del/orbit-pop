@@ -42,7 +42,7 @@ func _initialize() -> void:
 		elif a.begins_with("--size="):
 			var wh: PackedStringArray = a.substr(7).split("x")
 			get_root().size = Vector2i(int(wh[0]), int(wh[1]))
-		else:
+		elif not a.begins_with("--"):
 			langs.append(a)
 	if langs.is_empty():
 		langs = L.LANGS
@@ -103,6 +103,26 @@ func _audit_all(lang: String) -> void:
 		await _check(lang, "weekly %d" % w)
 	ui.show_settings()
 	await _check(lang, "settings")
+	# my game (Shared): the code needs a server, see tests/shared_server_test.gd:  -- --url=http://127.0.0.1:8151
+	var sh = get_root().get_node("Progress").shared
+	var url := "http://127.0.0.1:9"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--url="):
+			url = arg.trim_prefix("--url=")
+	sh.url = url
+	sh.signed_in = true
+	sh.player_name = DUEL_NAME
+	ui.show_my_game()
+	await _check(lang, "my game")
+	ui._show_erase()
+	await _check(lang, "my game erase")
+	ui.ask_pass("ABCD EFGH")
+	await _check(lang, "my game ask")
+	if url != "http://127.0.0.1:9":
+		ui.show_pass()
+		await create_timer(0.7).timeout
+		await _check(lang, "my game code")
+	ui.hide_popup()
 	for cat in ["skins", "trails"]:
 		var longest := 0
 		for i in Catalog.items(cat).size():
@@ -166,6 +186,12 @@ func _audit_all(lang: String) -> void:
 		ui._rank_tab = tab
 		ui.refresh_ranking()
 		await _check(lang, tab)
+	ui._rank_tab = "ranking"
+	ui._rank_board = "WORLD"
+	ui._board_rows["WORLD"] = range(10).map(func(i): return {"rank": i + 1, "name": DUEL_NAME, "score": 9999 - i, "me": i == 2, "app": i % 2 == 0})
+	ui.refresh_ranking()
+	await _check(lang, "ranking world")
+	ui._rank_board = ""
 	# obstacle collection: every kind seen (longest texts), then all locked but the meteor
 	ui._rank_tab = "obstacles"
 	for half in [["meteor"], Director.KINDS.map(func(kd): return kd[0])]:

@@ -76,7 +76,8 @@ const ACHIEVEMENTS := [
 	{"id": "skins_all", "name": ["A_SKINS_ALL"], "stat": "skins", "goal": 29},
 ]
 
-var games: Node     # Play Games adapter
+var games: Node     # Play Games adapter; in the browser version, our own server (Shared)
+var shared: Shared  # table and saved game shared by the app and the web
 var sharer: Node
 var reviewer: Reviewer
 var notifier: Notifier
@@ -87,8 +88,11 @@ var _run := {}
 
 
 func _ready() -> void:
-	games = PlayGames.new()
-	add_child(games)
+	shared = Shared.new()
+	add_child(shared)
+	games = shared if Web.on() else PlayGames.new()
+	if games != shared:
+		add_child(games)
 	sharer = Sharer.new()
 	add_child(sharer)
 	reviewer = Reviewer.new()
@@ -106,6 +110,8 @@ func _ready() -> void:
 	games.cloud_loaded.connect(_on_cloud)
 	games.signed_in_changed.connect(func(ok): if ok: _sync_all())
 	games.start()
+	if games != shared:
+		shared.start()
 	sharer.start()
 
 
@@ -260,10 +266,20 @@ func run_finished(score: int, world_no: int, time_s := 0.0) -> void:
 	if score > 0:
 		games.submit_score("GLOBAL", score)
 		games.submit_score(region(), score)
+		if games != shared:
+			shared.submit_score("GLOBAL", score)
+			shared.submit_score(region(), score)
 		if score >= Save.best:
 			Save.best_sent = Save.best
 	Save.save_data()
 	games.save_cloud(Save.export_data())
+
+
+## Daily challenge and weekly event boards.
+func submit_board(board: String, score: int) -> void:
+	games.submit_score(board, score)
+	if games != shared:
+		shared.submit_score(board, score)
 
 
 ## Messages collected during the run (missions, achievements), shown on game over.
@@ -322,6 +338,8 @@ func _sync_all() -> void:
 
 
 func _on_cloud(data: Dictionary) -> void:
+	if Save.games == 0:   # just installed: the wallet, gift and style come from the copy too
+		data["saved_at"] = Save.saved_at + 1
 	if Save.merge(data):
 		pending.append(L.t("CLOUD_LOADED"))
 	games.save_cloud(Save.export_data())

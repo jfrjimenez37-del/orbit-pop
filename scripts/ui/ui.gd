@@ -193,6 +193,11 @@ func _ready() -> void:
 	pg.player_loaded.connect(func(_n): refresh_menu())
 	pg.rank_loaded.connect(_on_rank_loaded)
 	pg.top_loaded.connect(_on_top_loaded)
+	var sh: Shared = Progress.shared
+	sh.top_failed.connect(func(b): _on_top_loaded(b, [], true))
+	if pg != sh:
+		sh.top_loaded.connect(_on_top_loaded)
+		sh.rank_loaded.connect(_on_rank_loaded)
 	_toast = _label(root, "", 1)
 	var tb := StyleBoxFlat.new()
 	tb.bg_color = Color(0.15, 0.1, 0.26, 0.92)
@@ -1197,7 +1202,7 @@ func _on_rank_loaded(board: String, rank: int, _score: int) -> void:
 		parts.append("%s #%d" % [L.t("GLOBAL"), _over_ranks["GLOBAL"]])
 	for k in _over_ranks:
 		if k != "GLOBAL":
-			parts.append("%s #%d" % [PlayGamesConfig.REGION_NAMES[k], _over_ranks[k]])
+			parts.append("%s #%d" % [board_name(k), _over_ranks[k]])
 	_over_rank.text = "  ".join(parts)
 	if _text_w(_over_rank.text) > 132:
 		_over_rank.text = parts[0]
@@ -1206,8 +1211,16 @@ func _on_rank_loaded(board: String, rank: int, _score: int) -> void:
 		toast(L.t("RANK_ENTER", rank), Color8(255, 226, 90))
 
 
-func _on_top_loaded(board: String, rows: Array) -> void:
-	_board_rows[board] = rows
+var _board_lost := {}   # board -> true: it could not be loaded (Shared)
+
+
+func _on_top_loaded(board: String, rows: Array, lost := false) -> void:
+	if lost:
+		if _board_rows.has(board):
+			return   # no connection: the last table seen stays
+	else:
+		_board_rows[board] = rows
+	_board_lost[board] = lost
 	if ranking.visible and _rank_board == board:
 		refresh_ranking()
 
@@ -1713,28 +1726,38 @@ func refresh_ranking() -> void:
 		_obstacle_list()
 		return
 	if _rank_tab == "ranking":
-		var qb := _button(_rank_list, "white", "?", "", Vector2(14, 13))
-		qb.position = Vector2(146, 2)
-		qb.pressed.connect(show_rank_help)
+		if Web.on():
+			_web_boards()
+			return
+		if _rank_board != "WORLD":
+			var qb := _button(_rank_list, "white", "?", "", Vector2(14, 13))
+			qb.position = Vector2(146, 2)
+			qb.pressed.connect(show_rank_help)
 		var region := Progress.region()
 		if _rank_board == "":
 			_my_runs()
 		else:
-			_board_view(pg)
+			_board_view(Progress.shared if _rank_board == "WORLD" else pg)
 		var boards := [["GLOBAL", "globe"], [region, ""], ["FRIENDS", ""], ["DAY", ""]]
 		for k in boards.size():
 			var bd: String = boards[k][0]
 			var bt := _button(_rank_list, "yellow" if _rank_board == bd else "white", board_name(bd), boards[k][1], Vector2(72, 18))
 			bt.position = Vector2(8 + (k % 2) * 76, 144 + (k / 2) * 20)
 			bt.pressed.connect(_select_board.bind(bd))
-		if _rank_board == "":
+		var wb := _button(_rank_list, "yellow" if _rank_board == "WORLD" else "pink", board_name("WORLD"), "globe", Vector2(148, 18))
+		wb.position = Vector2(8, 184)
+		wb.pressed.connect(_select_board.bind("WORLD"))
+		if _rank_board == "WORLD":
+			_name_button(Vector2(8, 206), 148)
+		elif not pg.signed_in:
+			_play_games_footer(pg, 190)
+		elif _rank_board == "":
 			var rl := _label(_rank_list, L.t("REGION") + ": " + PlayGamesConfig.REGION_NAMES[region], 1, MUTED)
-			_center_label(rl, 164, 190)
+			_center_label(rl, 164, 210)
 		else:
 			var all := _button(_rank_list, "green", L.t("SEE_ALL"), "trophy", Vector2(100, 16))
-			all.position = Vector2(32, 186)
+			all.position = Vector2(32, 206)
 			all.pressed.connect(func(): _open_board(_rank_board))
-		_play_games_footer(pg, 194)
 	else:
 		var per := 8
 		var list: Array = Progress.ACHIEVEMENTS
@@ -1768,7 +1791,31 @@ func refresh_ranking() -> void:
 		var open := _button(_rank_list, "white", L.t("OPEN_PLAY"), "", Vector2(130, 18))
 		open.position = Vector2(17, 206)
 		open.disabled = not pg.signed_in
+		open.visible = not Web.on()
 		open.pressed.connect(func(): pg.show_achievements())
+
+
+## Browser version: every board comes from our own server.
+func _web_boards() -> void:
+	if _rank_board == "":
+		_my_runs()
+	else:
+		_board_view(Progress.games)
+	var boards := [["GLOBAL", "globe"], [Progress.region(), ""], ["DAY", ""], ["WEEK", ""], ["TODAY", ""]]
+	for k in boards.size():
+		var bd: String = boards[k][0]
+		var bt := _button(_rank_list, "yellow" if _rank_board == bd else "white", board_name(bd), boards[k][1], Vector2(72 if k < 4 else 148, 18))
+		bt.position = Vector2(8 + (k % 2) * 76, 144 + (k / 2) * 20)
+		bt.pressed.connect(_select_board.bind(bd))
+	_name_button(Vector2(8, 208), 148)
+
+
+## The nickname in our own table: tap to change it.
+func _name_button(pos: Vector2, w: int) -> void:
+	var n: String = Progress.shared.player_name
+	var b := _button(_rank_list, "green", L.t("MY_NAME") + ": " + (n if n != "" else "?"), "", Vector2(w, 18))
+	b.position = pos
+	b.pressed.connect(ask_name)
 
 
 ## Collection of obstacle kinds: the ones met with their tip, the others locked until their world.
@@ -1875,11 +1922,11 @@ func _board_view(pg) -> void:
 	var t := _label(_rank_list, head, 1, MUTED)
 	_center_label(t, 164, 6)
 	if not pg.signed_in:
-		var off := _label(_rank_list, L.t("PLAY_GAMES_OFF"), 1, Color8(190, 120, 150))
+		var off := _label(_rank_list, L.t("NET_OFF" if pg == Progress.shared else "PLAY_GAMES_OFF"), 1, Color8(190, 120, 150))
 		_center_label(off, 164, 60)
 		return
 	if not _board_rows.has(_rank_board):
-		var ld := _label(_rank_list, L.t("LOADING"), 1, MUTED)
+		var ld := _label(_rank_list, L.t("NET_OFF" if _board_lost.get(_rank_board, false) else "LOADING"), 1, MUTED)
 		_center_label(ld, 164, 60)
 		return
 	var rows: Array = _board_rows[_rank_board]
@@ -1890,7 +1937,7 @@ func _board_view(pg) -> void:
 			for j in 2:
 				var fl := _label(_rank_list, L.t("FRIENDS_EMPTY_%d" % (j + 1)), 1, Color8(190, 120, 150))
 				_center_label(fl, 164, 80 + j * 10)
-		elif Save.best > 0:   # played but not listed: usually a hidden Play Games profile
+		elif Save.best > 0 and pg != Progress.shared:   # played but not listed: usually a hidden Play Games profile
 			for j in 2:
 				var hl := _label(_rank_list, L.t("RANK_HIDDEN_%d" % (j + 1)), 1, Color8(190, 120, 150))
 				_center_label(hl, 164, 80 + j * 10)
@@ -1905,11 +1952,15 @@ func _board_view(pg) -> void:
 		_left_label(_rank_list, safe_name(r["name"]), Vector2(32, y), col)
 		var sc := str(r["score"])
 		_left_label(_rank_list, sc, Vector2(156 - _text_w(sc), y), col)
+		if r.has("app"):   # where it was played
+			var wh: String = "APP" if r["app"] else "WEB"
+			_left_label(_rank_list, wh, Vector2(104, y), MUTED)
 
 
 func board_name(board: String) -> String:
 	match board:
 		"GLOBAL": return L.t("GLOBAL")
+		"WORLD": return L.t("WORLD_BOARD")
 		"FRIENDS": return L.t("FRIENDS")
 		"DAY": return L.t("DAILY_RANK")
 		"TODAY": return L.t("DAILY_TITLE")
@@ -1922,7 +1973,10 @@ func _select_board(board: String) -> void:
 		_rank_board = ""
 	else:
 		_rank_board = board
-		if Progress.games.load_top(board):
+		_board_lost.erase(board)
+		if board == "WORLD":
+			Progress.shared.load_top(board)
+		elif Progress.games.load_top(board):
 			Progress.games.load_rank(board)
 	refresh_ranking()
 
@@ -1962,6 +2016,12 @@ func show_rank_help() -> void:
 
 
 func _open_board(board: String) -> void:
+	if Web.on():
+		hide_popup()
+		_rank_tab = "ranking"
+		ranking_pressed.emit()
+		_select_board(board)
+		return
 	if not Progress.games.show_board(board):
 		toast(L.t("PLAY_GAMES_OFF"), Color8(255, 150, 160))
 
@@ -2501,7 +2561,7 @@ const SHORT := Color8(220, 40, 60)   # a coin price the player cannot pay yet
 
 
 func show_settings() -> void:
-	var p := _open_popup(L.t("SETTINGS"), "settings", 268 if not Web.on() else 268 - 4 * ROW)
+	var p := _open_popup(L.t("SETTINGS"), "settings", 268 if not Web.on() else 268 - 2 * ROW)
 	var rows := [
 		["SOUND", L.t("ON") if Save.sound else L.t("OFF"), func():
 			Save.sound = not Save.sound
@@ -2527,11 +2587,7 @@ func show_settings() -> void:
 			Save.save_data()
 			L.set_lang(Save.lang)
 			language_changed.emit()],
-		["CLOUD", L.t("ON") if Progress.games.signed_in else L.t("SIGN_IN"), func():
-			if Progress.games.available:
-				Progress.games.sign_in()
-			else:
-				toast(L.t("PLAY_GAMES_OFF"), Color8(255, 150, 160))],
+		["MY_GAME", ">", show_my_game],
 		["REGION", PlayGamesConfig.REGION_NAMES[Progress.region()], func():
 			var keys: Array = PlayGamesConfig.REGION_NAMES.keys()
 			Save.region = keys[(keys.find(Progress.region()) + 1) % keys.size()]
@@ -2549,7 +2605,7 @@ func show_settings() -> void:
 				toast(L.t("PRIVACY") + " (TEST)", Color8(255, 236, 140))],
 	]
 	if Web.on():   # these need the Android app
-		rows = rows.filter(func(r): return not r[0] in ["CLOUD", "REGION", "NOTIFY", "STATS"])
+		rows = rows.filter(func(r): return not r[0] in ["NOTIFY", "STATS"])
 	for i in rows.size():
 		var y := 8 + i * ROW
 		_left_label(p, L.t(rows[i][0]), Vector2(10, y + 5))
@@ -2580,6 +2636,169 @@ func show_settings() -> void:
 		if _diag_taps >= 5:
 			_diag_taps = 0
 			show_diag())
+
+
+# ------------------------------------------------------------------ my game (Shared: app + web)
+
+## Asks for one line of text (names, codes: capitals and digits). On the web the page asks.
+func _ask_line(title: String, text: String, limit: int, done: Callable) -> void:
+	if Web.on():
+		Web.page().escribe(title, text, limit, Web.once(func(t): if t != null: done.call(str(t))))
+		return
+	var p := _open_popup(title, "write", 64)
+	_popup_box.offset_top = -roundf(root.size.y * 0.5) + 40   # clear of the phone's keyboard
+	var e := LineEdit.new()
+	e.text = text
+	e.max_length = limit
+	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.context_menu_enabled = false
+	e.position = Vector2(14, 8)
+	e.size = Vector2(128, 20)
+	e.add_theme_font_override("font", FONT_PLAIN)
+	e.add_theme_font_size_override("font_size", 8)
+	for c in ["font_color", "caret_color"]:
+		e.add_theme_color_override(c, INK)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color.WHITE
+	st.border_color = INK
+	st.set_border_width_all(1)
+	st.set_content_margin_all(4)
+	e.add_theme_stylebox_override("normal", st)
+	e.add_theme_stylebox_override("focus", st)
+	e.text_changed.connect(func(t: String):
+		var at := e.caret_column
+		e.text = t.to_upper()
+		e.caret_column = at)
+	p.add_child(e)
+	var send := func(_t := ""):
+		var t := e.text
+		DisplayServer.virtual_keyboard_hide()
+		hide_popup()
+		done.call(t)
+	e.text_submitted.connect(send)
+	var back := _button(p, "white", L.t("BACK"), "back", Vector2(64, 20))
+	back.position = Vector2(10, 36)
+	back.pressed.connect(hide_popup)
+	var go := _button(p, "green", "OK", "", Vector2(64, 20))
+	go.position = Vector2(82, 36)
+	go.pressed.connect(send)
+	e.grab_focus()
+
+
+const BAD := Color8(255, 150, 160)
+
+
+func ask_name() -> void:
+	var sh: Shared = Progress.shared
+	_ask_line(L.t("NAME_ASK"), sh.player_name, Duel.NAME_MAX, func(t: String):
+		if t.strip_edges() == "" or t == sh.player_name:
+			return
+		var err: String = await sh.rename(Duel.clean_name(t))
+		toast(L.t(err) if err != "" else L.t("NAME_SET", sh.player_name), BAD if err != "" else Color8(120, 255, 200))
+		if err == "" and ranking.visible and _rank_board != "":
+			var b := _rank_board
+			_rank_board = ""
+			_select_board(b))
+
+
+## code: already written (it came in the address of the page).
+func ask_pass(code := "") -> void:
+	_ask_line(L.t("PASS_ASK"), code, 9, func(t: String): if t.strip_edges() != "": use_pass(t))
+
+
+func use_pass(code: String) -> void:
+	var err: String = await Progress.shared.use_pass(code)
+	toast(L.t(err) if err != "" else L.t("PASS_OK"), BAD if err != "" else Color8(120, 255, 200))
+	if popup.visible and popup.get_meta("kind", "") == "my_game":
+		show_my_game()
+
+
+func show_my_game() -> void:
+	Progress.ga.design("UI:Open:MyGame")
+	var sh: Shared = Progress.shared
+	var pg = Progress.games
+	var app: bool = pg != sh   # the app also has Play Games
+	var p := _open_popup(L.t("MY_GAME"), "my_game", 166 if app else 142)
+	for i in 2:
+		_center_label(_label(p, L.t("GAME_INFO_%d" % (i + 1)), 1, INK), 156, 8 + i * 10)
+	var st := _label(p, L.t("GAME_SAVING"), 1, MUTED)
+	_center_label(st, 156, 31)
+	var y := 44
+	for r in [["yellow", "PASS_GET", show_pass], ["white", "PASS_USE", ask_pass]]:
+		var b := _button(p, r[0], L.t(r[1]), "", Vector2(132, 20))
+		b.position = Vector2(12, y)
+		b.pressed.connect(r[2])
+		y += 23
+	if app:
+		var on: bool = pg.signed_in
+		var gp := _button(p, "white", "PLAY GAMES: " + L.t("ON" if on else "SIGN_IN"), "", Vector2(132, 20))
+		gp.position = Vector2(12, y)
+		gp.pressed.connect(func():
+			if pg.available:
+				pg.sign_in()
+			else:
+				toast(L.t("PLAY_GAMES_OFF"), BAD))
+		y += 23
+	var del := _button(p, "white", L.t("DELETE_DATA"), "", Vector2(132, 18))
+	del.position = Vector2(12, y)
+	del.pressed.connect(_show_erase)
+	_close_button(p, y + 24)
+	if sh.off:
+		st.text = L.t("GAME_NOT_SAVED")
+		_center_label(st, 156, 31)
+		return
+	var ok: bool = await sh.save_now()
+	if is_instance_valid(st):
+		st.text = L.t("GAME_SAVED" if ok else "GAME_NOT_SAVED")
+		st.modulate = GREEN_INK if ok else (SHORT if sh.player_id != "" else MUTED)
+		_center_label(st, 156, 31)
+
+
+## The code that opens this game on another device.
+func show_pass() -> void:
+	var p := _open_popup(L.t("PASS_T"), "pass", 124)
+	var big := _label(p, "...", 2, INK)
+	_center_label(big, 156, 10)
+	for i in 2:
+		_center_label(_label(p, L.t("PASS_%d" % (i + 1)), 1, INK if i == 0 else GREEN_INK), 156, 36 + i * 11)
+	var life := _label(p, "", 1, MUTED)
+	_close_button(p, 98)
+	var r: Dictionary = await Progress.shared.make_pass()
+	if not is_instance_valid(big):
+		return
+	if r.is_empty():
+		show_my_game()
+		toast(L.t("NET_OFF"), BAD)
+		return
+	var code: String = r["codigo"]
+	big.text = code.left(4) + " " + code.substr(4)
+	_center_label(big, 156, 10)
+	life.text = L.t("PASS_3", int(r["min"]))
+	_center_label(life, 156, 58)
+	var act := _button(p, "yellow", L.t("COPY" if Web.on() else "OPEN_WEB"), "", Vector2(132, 20))
+	act.position = Vector2(12, 73)
+	act.pressed.connect(func():
+		if Web.on():
+			DisplayServer.clipboard_set(code)
+			toast(L.t("COPIED"), Color8(120, 255, 200))
+		else:
+			OS.shell_open(Progress.WEB_URL + "?t=" + code))
+
+
+func _show_erase() -> void:
+	var p := _open_popup(L.t("DELETE_DATA"), "erase", 74)
+	for i in 3:
+		_center_label(_label(p, L.t("DELETE_%d" % (i + 1)), 1, INK if i < 2 else GREEN_INK), 156, 8 + i * 11)
+	var back := _button(p, "white", L.t("BACK"), "back", Vector2(64, 20))
+	back.position = Vector2(10, 48)
+	back.pressed.connect(show_my_game)
+	var yes := _button(p, "pink", L.t("DELETE_YES"), "", Vector2(64, 20))
+	yes.position = Vector2(82, 48)
+	yes.pressed.connect(func():
+		yes.disabled = true
+		var ok: bool = await Progress.shared.erase()
+		toast(L.t("DELETED" if ok else "NET_OFF"), Color8(120, 255, 200) if ok else BAD)
+		show_my_game())
 
 
 var _diag_taps := 0
