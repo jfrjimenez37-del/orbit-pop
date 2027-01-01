@@ -959,6 +959,7 @@ func test_abilities(save) -> void:
 	ok(get_root().get_node("Progress").region() == "EUROPE", "region picked in settings wins")
 	save.region = ""
 	ok(get_root().get_node("Progress").region() == PlayGamesConfig.region(), "AUTO region follows the phone")
+	ok(PlayGamesConfig.region("es_419") == "SOUTH_AMERICA", "es_419 is not a country")
 	# in-app review: after some time (runs, days, minutes), at a happy moment, once a month, 3 at most
 	var rc := {"happy": true, "games": 20, "days": 3, "minutes": 40.0, "asks": 0, "last_day": -9999, "today": 100}
 	var ask := func(over: Dictionary) -> bool:

@@ -90,15 +90,28 @@ func _call(action: String, extra := {}) -> Dictionary:
 	if transport.is_valid():
 		return transport.call(body)
 	var req := HTTPRequest.new()
-	req.timeout = 15.0
 	add_child(req)
 	if req.request(url + "/api/orbit", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		req.queue_free()
 		return {}
+	_limit(req)
 	var res: Array = await req.request_completed
 	req.queue_free()
 	var d = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8()) if res[0] == HTTPRequest.RESULT_SUCCESS else null
 	return Save._whole(d) if d is Dictionary else {}
+
+
+## 15 seconds of play time: HTTPRequest's own limit also counts the time the game was in the background,
+## and gave up on the request before sending it.
+func _limit(req: HTTPRequest) -> void:
+	var left := 15.0
+	while left > 0.0:
+		await get_tree().process_frame
+		if not is_instance_valid(req) or req.is_queued_for_deletion():
+			return
+		left -= minf(get_process_delta_time(), 0.25)
+	req.cancel_request()
+	req.request_completed.emit(HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray())
 
 
 ## The player was deleted from another device.

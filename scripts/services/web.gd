@@ -6,6 +6,7 @@ class_name Web
 ##   banda(share)           small banner covering `share` (0..1) of the screen height, 0 = hidden
 ##   origen() address of this site, escribe(title, text, max, cb) asks for a line of text,
 ##   pase() code in the address (?t=) to go on with the game of another device
+##   pais() the country of the player ("DO"), "" if the browser does not say it
 ##   cuenta(id, key) the Shared player, for the page's own use
 ##   comparte(text, png64, cb), pega(cb), abre(url), reto() (duel code in the address), musica(group)
 ## Off the web everything here answers "no".

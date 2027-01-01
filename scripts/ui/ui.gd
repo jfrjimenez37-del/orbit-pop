@@ -1206,7 +1206,7 @@ func _on_rank_loaded(board: String, rank: int, _score: int) -> void:
 	_over_rank.text = "  ".join(parts)
 	if _text_w(_over_rank.text) > 132:
 		_over_rank.text = parts[0]
-	_center_label(_over_rank, 136, 148)
+	_center_label(_over_rank, 136, 147)
 	if board == "GLOBAL" and _over_was_record:
 		toast(L.t("RANK_ENTER", rank), Color8(255, 226, 90))
 

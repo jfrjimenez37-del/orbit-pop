@@ -40,8 +40,10 @@ const REGION_NAMES := {"SOUTH_AMERICA": "SUDAMÉRICA", "CENTRAL_AMERICA": "C. AM
 
 static func region(locale := "") -> String:
 	var loc := OS.get_locale() if locale == "" else locale
+	if locale == "" and Web.on() and str(Web.page().pais()) != "":
+		loc = "es_" + str(Web.page().pais())
 	var parts := loc.split("_")
-	if parts.size() >= 2:
+	if parts.size() >= 2 and not parts[1].left(1).is_valid_int():   # es_419 is Latin America, not a country
 		var cc := parts[1].substr(0, 2).to_upper()
 		for r in REGIONS:
 			if REGIONS[r].has(cc):
